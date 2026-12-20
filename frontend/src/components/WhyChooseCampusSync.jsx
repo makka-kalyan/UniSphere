@@ -58,7 +58,7 @@ const WhyChooseCampusSync = () => {
         >
           Why Choose{" "}
           <span className="bg-gradient-to-r from-blue-700 via-blue-500 to-indigo-500 bg-clip-text text-transparent">
-            CampusSync
+            UniSphere
           </span>
           ?
         </h2>

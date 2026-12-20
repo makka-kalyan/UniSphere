@@ -18,6 +18,7 @@ const JoinCTA = () => {
           isDark ? "bg-blue-600/20" : "bg-blue-400/20"
         }`}
       />
+
       <div
         className={`absolute bottom-0 right-0 w-[300px] h-[300px] sm:w-[400px] sm:h-[400px] blur-[160px] rounded-full ${
           isDark ? "bg-indigo-600/20" : "bg-indigo-400/20"
@@ -64,8 +65,9 @@ const JoinCTA = () => {
                 isDark ? "text-gray-200" : "text-slate-600"
               }`}
             >
-              Join thousands of students who are already using CampusSync to
-              make their campus life better. Start your journey today!
+              Join the UniSphere community and make your campus life smarter and
+              more connected. Discover campus opportunities, connect with
+              students, and explore powerful tools. Start your journey today!
             </p>
 
             {/* BUTTON */}
@@ -79,9 +81,7 @@ const JoinCTA = () => {
                     : "shadow-lg shadow-blue-500/20"
                 }`}
               >
-                <span className="relative z-10">
-                  Join CampusSync Today
-                </span>
+                <span className="relative z-10">Join UniSphere Today</span>
 
                 {/* BUTTON GLOW */}
                 <span className="absolute inset-0 bg-gradient-to-r from-blue-400/40 to-indigo-500/40 opacity-0 hover:opacity-100 transition duration-300 blur-xl" />

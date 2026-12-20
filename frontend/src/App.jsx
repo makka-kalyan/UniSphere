@@ -9,7 +9,7 @@ import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import LostAndFound from "./pages/LostAndFound";
 import { useEffect } from "react";
-import {  getCurrentuser } from "./servers/api";
+import { getCurrentuser } from "./servers/api";
 import { useDispatch, useSelector } from "react-redux";
 import StudyHome from "./pages/StudyHome";
 import Contact from "./pages/Contact";
@@ -41,19 +41,15 @@ import InterviewPage from "./pages/AiInterviewPages/InterviewPage";
 import InterviewHistory from "./pages/AiInterviewPages/InterviewHistory";
 import InterviewReport from "./pages/AiInterviewPages/InterviewReport";
 
-
 const App = () => {
   const dispatch = useDispatch();
-  const {userData} = useSelector((state)=>state.user)
-  const { isDark } = useTheme()
+  const { userData } = useSelector((state) => state.user);
+  const { isDark } = useTheme();
   console.log(userData);
-  
+
   useEffect(() => {
     getCurrentuser(dispatch);
   }, [dispatch]);
-
-
-
 
   useEffect(() => {
     if (!userData?._id) return; // don't connect until we have a userId
@@ -81,12 +77,10 @@ const App = () => {
   }, [userData?._id, dispatch]);
 
   return (
-   
-      <div className={`min-h-screen ${isDark ? "bg-linear-to-b from-slate-950 via-blue-950 to-slate-950" : "bg-linear-to-b from-white via-blue-50 to-white"} transition-colors duration-300`}>
-        <Toaster position="top-center" reverseOrder={false} />
-
-        <Navbar />
-
+    <div className="min-h-screen transition-colors duration-300">
+      {" "}
+      <Toaster position="top-center" reverseOrder={false} />
+      <Navbar />
       <Routes>
         <Route path="/" element={<Home />} />
 
@@ -113,28 +107,31 @@ const App = () => {
         <Route path="/lost-found/add" element={<AddItemForm />} />
         <Route path="/item/:id" element={<ItemDetailPage />} />
         <Route path="/claim-item/:id" element={<ClaimItemForm />} />
-        <Route path="/item/claim-request" element={<ClaimRequestPages/>} />
-        <Route path="/item/myclaim" element={<MyClaim/>} />
-        <Route path="/market" element={<MarketPlace/>} />
-        <Route path="/sell" element={<MarketPlace/>} />
-        <Route path="/sell/:id" element={<MarketItemDetailPage/>} />
-        <Route path="/sell/add" element={<AddSellItem/>} />
-        <Route path="/profile" element={<Profile/>} />
-        <Route path="/all-sell-items" element={<UserSellPost/>} />
-        <Route path="/all-lost-found-items" element={<SellLostAndFoundPostedItem/>} />
-        <Route path="/chat" element={<Chat/>} />
-        <Route path="/ai-interview" element={<AiInterviewHome/>} />
-        <Route path="/ai-interview/start" element={<InterviewPage/>} />
-        <Route path="/ai-interview/history" element={<InterviewHistory/>} />
-        <Route path="/ai-interview/report/:interviewId" element={<InterviewReport/>} />
-
-       
+        <Route path="/item/claim-request" element={<ClaimRequestPages />} />
+        <Route path="/item/myclaim" element={<MyClaim />} />
+        <Route path="/market" element={<MarketPlace />} />
+        <Route path="/sell" element={<MarketPlace />} />
+        <Route path="/sell/:id" element={<MarketItemDetailPage />} />
+        <Route path="/sell/add" element={<AddSellItem />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/all-sell-items" element={<UserSellPost />} />
+        <Route
+          path="/all-lost-found-items"
+          element={<SellLostAndFoundPostedItem />}
+        />
+        <Route path="/chat" element={<Chat />} />
+        <Route path="/ai-interview" element={<AiInterviewHome />} />
+        <Route path="/ai-interview/start" element={<InterviewPage />} />
+        <Route path="/ai-interview/history" element={<InterviewHistory />} />
+        <Route
+          path="/ai-interview/report/:interviewId"
+          element={<InterviewReport />}
+        />
       </Routes>
- <FloatingActions />
-        <Footer />
-      </div>
-   
-  )
+      <FloatingActions />
+      <Footer />
+    </div>
+  );
 };
 
 export default App;

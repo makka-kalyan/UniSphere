@@ -1,11 +1,19 @@
-import React from "react"
-import { Link } from "react-router-dom"
-import { Mail, MapPin, Phone, Instagram, Twitter, Linkedin } from "lucide-react"
-import logo from "../assets/logo.png"
-import { useTheme } from "../context/ThemeContext"
+import React from "react";
+import { Link } from "react-router-dom";
+import {
+  Mail,
+  MapPin,
+  Phone,
+  Instagram,
+  Twitter,
+  Linkedin,
+} from "lucide-react";
+
+import logo from "../assets/unisphere-favicon.png";
+import { useTheme } from "../context/ThemeContext";
 
 const Footer = () => {
-  const { isDark } = useTheme()
+  const { isDark } = useTheme();
 
   return (
     <footer
@@ -27,17 +35,17 @@ const Footer = () => {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
         {/* GRID */}
         <div className="grid gap-8 sm:gap-10 md:gap-12 grid-cols-1 sm:grid-cols-2 md:grid-cols-4">
-
           {/* BRAND */}
           <div>
             <div className="flex items-center gap-3 mb-4">
-              <img className="w-14 h-14" src={logo} alt="CampusSync" />
+              <img className="w-14 h-14" src={logo} alt="UniSphere" />
+
               <span
                 className={`text-xl font-semibold ${
                   isDark ? "text-white" : "text-slate-900"
                 }`}
               >
-                Campus<span className="text-blue-500">Sync</span>
+                Uni<span className="text-blue-500">Sphere</span>
               </span>
             </div>
 
@@ -46,12 +54,13 @@ const Footer = () => {
                 isDark ? "text-gray-300" : "text-slate-600"
               }`}
             >
-              CampusSync helps students recover lost items, trade books,
-              and collaborate through AI-powered campus tools.
+              UniSphere brings your campus community together. Recover lost
+              items, trade books, connect with students, and explore AI-powered
+              campus tools.
             </p>
           </div>
 
-          {/* NAV */}
+          {/* NAVIGATION */}
           <FooterCol
             title="Navigation"
             isDark={isDark}
@@ -97,10 +106,12 @@ const Footer = () => {
                 <Mail size={16} className="text-blue-500" />
                 support@campussync.com
               </li>
+
               <li className="flex items-center gap-2">
                 <MapPin size={16} className="text-blue-500" />
                 Your University Campus
               </li>
+
               <li className="flex items-center gap-2">
                 <Phone size={16} className="text-blue-500" />
                 +91 00000 00000
@@ -131,7 +142,9 @@ const Footer = () => {
             isDark ? "text-gray-400" : "text-slate-500"
           }`}
         >
-          <div>© {new Date().getFullYear()} CampusSync. All rights reserved.</div>
+          <div>
+            © {new Date().getFullYear()} UniSphere. All rights reserved.
+          </div>
 
           <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
             <FooterLink to="/about" label="About" isDark={isDark} />
@@ -142,15 +155,19 @@ const Footer = () => {
         </div>
       </div>
     </footer>
-  )
-}
+  );
+};
 
-export default Footer
+export default Footer;
 
 /* ---------- COLUMN ---------- */
 const FooterCol = ({ title, links, isDark }) => (
   <div>
-    <h4 className={`font-semibold mb-4 ${isDark ? "text-white" : "text-slate-900"}`}>
+    <h4
+      className={`font-semibold mb-4 ${
+        isDark ? "text-white" : "text-slate-900"
+      }`}
+    >
       {title}
     </h4>
 
@@ -177,21 +194,19 @@ const FooterCol = ({ title, links, isDark }) => (
       ))}
     </ul>
   </div>
-)
+);
 
 /* ---------- LINK ---------- */
 const FooterLink = ({ to, label, isDark }) => (
   <Link
     to={to}
     className={`transition ${
-      isDark
-        ? "hover:text-blue-300"
-        : "hover:text-blue-600"
+      isDark ? "hover:text-blue-300" : "hover:text-blue-600"
     }`}
   >
     {label}
   </Link>
-)
+);
 
 /* ---------- SOCIAL ---------- */
 const Social = ({ icon, isDark }) => (
@@ -204,4 +219,4 @@ const Social = ({ icon, isDark }) => (
   >
     {icon}
   </div>
-)
+);

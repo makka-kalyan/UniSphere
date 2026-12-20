@@ -11,10 +11,14 @@ import {
   GraduationCap,
   MessageCircle,
   Sun,
-  Moon, Package, ShoppingBag, AlertCircle, Briefcase 
+  Moon,
+  Package,
+  ShoppingBag,
+  AlertCircle,
+  Briefcase,
 } from "lucide-react";
 
-import logo from "../assets/logo.png";
+import logo from "../assets/unisphere-favicon.png";
 import { useDispatch, useSelector } from "react-redux";
 import axios from "axios";
 import { serverUrl } from "../main";
@@ -55,12 +59,15 @@ const Navbar = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
+
   const profileRef = useRef(null);
   const notiRef = useRef(null);
+
   const [noti, setNoti] = useState(false);
   const [currentNot, setCurrentNoti] = useState("new Lost item");
-  const { items, loading } = useSelector((state) => state.marketplace)
-  const { itemData } = useSelector((state) => state.item)
+
+  const { items } = useSelector((state) => state.marketplace);
+  const { itemData } = useSelector((state) => state.item);
   const { userData } = useSelector((state) => state.user);
 
   /* ---------- LOGOUT ---------- */
@@ -71,6 +78,7 @@ const Navbar = () => {
         {},
         { withCredentials: true },
       );
+
       dispatch(setUserData(null));
       navigate("/login");
       toast.success("Logout successfully");
@@ -79,14 +87,14 @@ const Navbar = () => {
     }
   };
 
-    useEffect(() => {
-      fetchMarketplaceItems(dispatch)
-    }, [dispatch])
-  
+  /* ---------- FETCH DATA ---------- */
+  useEffect(() => {
+    fetchMarketplaceItems(dispatch);
+  }, [dispatch]);
 
- useEffect(() => {
-    fetchItems(dispatch)
-  }, [dispatch])
+  useEffect(() => {
+    fetchItems(dispatch);
+  }, [dispatch]);
 
   /* ---------- CLOSE DROPDOWN ---------- */
   useEffect(() => {
@@ -94,11 +102,14 @@ const Navbar = () => {
       if (profileRef.current && !profileRef.current.contains(e.target)) {
         setShowProfile(false);
       }
+
       if (notiRef.current && !notiRef.current.contains(e.target)) {
         setNoti(false);
       }
     };
+
     document.addEventListener("mousedown", handler);
+
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
@@ -115,6 +126,7 @@ const Navbar = () => {
 
   /* ---------- THEME COLORS ---------- */
   const logoMain = isDark ? "text-white" : "text-slate-800";
+
   const iconColor = isDark
     ? "text-gray-300 hover:text-blue-300"
     : "text-gray-600 hover:text-blue-600";
@@ -141,11 +153,12 @@ const Navbar = () => {
         <div className="flex items-center justify-between h-16">
           {/* LOGO */}
           <Link to="/" className="flex items-center gap-2">
-            <img src={logo} alt="CampusSync" className="w-10 h-10" />
+            <img src={logo} alt="UniSphere" className="w-10 h-10" />
+
             <span className="text-lg md:text-xl font-bold">
-              <span className={logoMain}>Campus</span>
-              <span className="bg-linear-to-r from-blue-500 via-blue-400 to-indigo-500 bg-clip-text text-transparent">
-                Sync
+              <span className={logoMain}>Uni</span>
+              <span className="bg-linear-to-r from-blue-500 via-violet-400 to-violet-500 bg-clip-text text-transparent">
+                Sphere
               </span>
             </span>
           </Link>
@@ -183,7 +196,7 @@ const Navbar = () => {
             })}
           </div>
 
-          {/* RIGHT */}
+          {/* RIGHT SECTION */}
           <div className="flex items-center gap-2">
             {/* THEME */}
             {userData && (
@@ -199,9 +212,9 @@ const Navbar = () => {
               </button>
             )}
 
-            {/* NOTIFICATION */}
+            {/* NOTIFICATIONS */}
             <div className="relative" ref={notiRef}>
-              <button 
+              <button
                 onClick={() => setNoti(!noti)}
                 className={`relative p-2 rounded-lg ${hoverBg}`}
               >
@@ -209,168 +222,205 @@ const Navbar = () => {
                 <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-blue-500 rounded-full" />
               </button>
 
-          {noti && (
-  <div
-    className="
-      fixed sm:absolute 
-      left-4 right-4 top-20 sm:left-auto sm:right-0 sm:top-12
-      w-auto sm:w-85 lg:w-95 sm:max-w-md
-      rounded-xl border shadow-xl overflow-hidden
-      bg-white border-gray-200
-      dark:bg-gray-900 dark:border-gray-700
-      z-50 max-h-[80vh] overflow-y-auto
-    "
-  >
-    {/* Header */}
-    <div className="px-4 py-2.5 border-b border-gray-200 dark:border-gray-700 font-semibold text-gray-800 dark:text-gray-200 text-sm">
-      Notifications
-    </div>
+              {noti && (
+                <div
+                  className="
+                    fixed sm:absolute
+                    left-4 right-4 top-20 sm:left-auto sm:right-0 sm:top-12
+                    w-auto sm:w-85 lg:w-95 sm:max-w-md
+                    rounded-xl border shadow-xl overflow-hidden
+                    bg-white border-gray-200
+                    dark:bg-gray-900 dark:border-gray-700
+                    z-50 max-h-[80vh] overflow-y-auto
+                  "
+                >
+                  {/* HEADER */}
+                  <div className="px-4 py-2.5 border-b border-gray-200 dark:border-gray-700 font-semibold text-gray-800 dark:text-gray-200 text-sm">
+                    Notifications
+                  </div>
 
-    {/* Tabs */}
-    <div className="flex border-b border-gray-200 dark:border-gray-700">
-      {notifications.map((t, index) => {
-        const Icon = t.icon;
-        const isActive = currentNot === t.text;
-        return (
-          <button
-            key={index}
-            onClick={() => setCurrentNoti(t.text)}
-            className={`flex-1 flex items-center justify-center gap-2 py-3 px-2 transition-colors ${
-              isActive
-                ? "border-b-2 border-blue-500 bg-blue-50 dark:bg-blue-900/20"
-                : "hover:bg-gray-50 dark:hover:bg-gray-800"
-            }`}
-          >
-            <div className={`p-1 rounded ${isActive ? t.bg : ""}`}>
-              <Icon className={`w-4 h-4 ${isActive ? t.color : "text-gray-500 dark:text-gray-400"}`} />
+                  {/* TABS */}
+                  <div className="flex border-b border-gray-200 dark:border-gray-700">
+                    {notifications.map((t, index) => {
+                      const Icon = t.icon;
+                      const isActive = currentNot === t.text;
+
+                      return (
+                        <button
+                          key={index}
+                          onClick={() => setCurrentNoti(t.text)}
+                          className={`flex-1 flex items-center justify-center gap-2 py-3 px-2 transition-colors ${
+                            isActive
+                              ? "border-b-2 border-blue-500 bg-blue-50 dark:bg-blue-900/20"
+                              : "hover:bg-gray-50 dark:hover:bg-gray-800"
+                          }`}
+                        >
+                          <div
+                            className={`p-1 rounded ${isActive ? t.bg : ""}`}
+                          >
+                            <Icon
+                              className={`w-4 h-4 ${
+                                isActive
+                                  ? t.color
+                                  : "text-gray-500 dark:text-gray-400"
+                              }`}
+                            />
+                          </div>
+
+                          <span
+                            className={`text-xs font-medium ${
+                              isActive
+                                ? "text-gray-900 dark:text-gray-100"
+                                : "text-gray-600 dark:text-gray-400"
+                            }`}
+                          >
+                            {t.text.replace("new ", "").replace("New ", "")}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* CONTENT */}
+                  <div className="max-h-80 overflow-y-auto">
+                    {/* LOST ITEMS */}
+                    {currentNot === "new Lost item" && (
+                      <div className="divide-y divide-gray-200 dark:divide-gray-700">
+                        {itemData && itemData.length > 0 ? (
+                          itemData
+                            .filter((item) => item.type === "lost")
+                            .map((item) => (
+                              <Link
+                                key={item._id}
+                                to={`/item/${item._id}`}
+                                onClick={() => setNoti(false)}
+                                className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                              >
+                                <div className="w-10 h-10 rounded-lg bg-linear-to-br from-green-400 to-green-600 flex items-center justify-center shrink-0">
+                                  <MapPin className="w-5 h-5 text-white" />
+                                </div>
+
+                                <div className="flex-1 min-w-0">
+                                  <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+                                    {item.title}
+                                  </p>
+
+                                  <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                                    {item.location} •{" "}
+                                    {new Date(
+                                      item.createdAt,
+                                    ).toLocaleDateString()}
+                                  </p>
+                                </div>
+                              </Link>
+                            ))
+                        ) : (
+                          <div className="px-4 py-8 text-center text-sm text-gray-500 dark:text-gray-400">
+                            No lost items yet
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* FOUND ITEMS */}
+                    {currentNot === "New found items" && (
+                      <div className="divide-y divide-gray-200 dark:divide-gray-700">
+                        {itemData && itemData.length > 0 ? (
+                          itemData
+                            .filter((item) => item.type === "found")
+                            .map((item) => (
+                              <Link
+                                key={item._id}
+                                to={`/item/${item._id}`}
+                                onClick={() => setNoti(false)}
+                                className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                              >
+                                <div className="w-10 h-10 rounded-lg bg-linear-to-br from-blue-400 to-blue-600 flex items-center justify-center shrink-0">
+                                  <Package className="w-5 h-5 text-white" />
+                                </div>
+
+                                <div className="flex-1 min-w-0">
+                                  <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+                                    {item.title}
+                                  </p>
+
+                                  <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                                    {item.location} •{" "}
+                                    {new Date(
+                                      item.createdAt,
+                                    ).toLocaleDateString()}
+                                  </p>
+                                </div>
+                              </Link>
+                            ))
+                        ) : (
+                          <div className="px-4 py-8 text-center text-sm text-gray-500 dark:text-gray-400">
+                            No found items yet
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* BOOKS */}
+                    {currentNot === "New Books" && (
+                      <div className="divide-y divide-gray-200 dark:divide-gray-700">
+                        {items && items.length > 0 ? (
+                          items.map((item) => (
+                            <Link
+                              key={item._id}
+                              to={`/sell/${item._id}`}
+                              onClick={() => setNoti(false)}
+                              className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                            >
+                              <div className="w-10 h-10 rounded-lg bg-linear-to-br from-orange-400 to-orange-600 flex items-center justify-center shrink-0">
+                                <BookOpen className="w-5 h-5 text-white" />
+                              </div>
+
+                              <div className="flex-1 min-w-0">
+                                <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+                                  {item.title}
+                                </p>
+
+                                <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                                  ₹{item.price} • {item.category}
+                                </p>
+                              </div>
+                            </Link>
+                          ))
+                        ) : (
+                          <div className="px-4 py-8 text-center text-sm text-gray-500 dark:text-gray-400">
+                            No books available yet
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* FOOTER */}
+                  <div className="px-4 py-2.5 border-t border-gray-200 dark:border-gray-700 text-center">
+                    <button
+                      onClick={() => {
+                        setNoti(false);
+
+                        if (
+                          currentNot === "new Lost item" ||
+                          currentNot === "New found items"
+                        ) {
+                          navigate("/lost-found");
+                        } else {
+                          navigate("/market");
+                        }
+                      }}
+                      className="text-sm text-blue-500 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-300 font-medium"
+                    >
+                      View all
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
-            <span className={`text-xs font-medium ${
-              isActive ? "text-gray-900 dark:text-gray-100" : "text-gray-600 dark:text-gray-400"
-            }`}>
-              {t.text.replace("new ", "").replace("New ", "")}
-            </span>
-          </button>
-        );
-      })}
-    </div>
 
-    {/* Content */}
-    <div className="max-h-80 overflow-y-auto">
-      {currentNot === "new Lost item" && (
-        <div className="divide-y divide-gray-200 dark:divide-gray-700">
-          {itemData && itemData.length > 0 ? (
-            itemData.filter(item => item.type === "lost").map((item) => (
-              <Link
-                key={item._id}
-                to={`/item/${item._id}`}
-                onClick={() => setNoti(false)}
-                className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
-              >
-                <div className="w-10 h-10 rounded-lg bg-linear-to-br from-green-400 to-green-600 flex items-center justify-center shrink-0">
-                  <MapPin className="w-5 h-5 text-white" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
-                    {item.title}
-                  </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                    {item.location} • {new Date(item.createdAt).toLocaleDateString()}
-                  </p>
-                </div>
-              </Link>
-            ))
-          ) : (
-            <div className="px-4 py-8 text-center text-sm text-gray-500 dark:text-gray-400">
-              No lost items yet
-            </div>
-          )}
-        </div>
-      )}
-
-      {currentNot === "New found items" && (
-        <div className="divide-y divide-gray-200 dark:divide-gray-700">
-          {itemData && itemData.length > 0 ? (
-            itemData.filter(item => item.type === "found").map((item) => (
-              <Link
-                key={item._id}
-                to={`/item/${item._id}`}
-                onClick={() => setNoti(false)}
-                className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
-              >
-                <div className="w-10 h-10 rounded-lg bg-linear-to-br from-blue-400 to-blue-600 flex items-center justify-center shrink-0">
-                  <Package className="w-5 h-5 text-white" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
-                    {item.title}
-                  </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                    {item.location} • {new Date(item.createdAt).toLocaleDateString()}
-                  </p>
-                </div>
-              </Link>
-            ))
-          ) : (
-            <div className="px-4 py-8 text-center text-sm text-gray-500 dark:text-gray-400">
-              No found items yet
-            </div>
-          )}
-        </div>
-      )}
-
-      {currentNot === "New Books" && (
-        <div className="divide-y divide-gray-200 dark:divide-gray-700">
-          {items && items.length > 0 ? (
-            items.map((item) => (
-              <Link
-                key={item._id}
-                to={`/sell/${item._id}`}
-                onClick={() => setNoti(false)}
-                className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
-              >
-                <div className="w-10 h-10 rounded-lg bg-linear-to-br from-orange-400 to-orange-600 flex items-center justify-center shrink-0">
-                  <BookOpen className="w-5 h-5 text-white" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
-                    {item.title}
-                  </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                    ₹{item.price} • {item.category}
-                  </p>
-                </div>
-              </Link>
-            ))
-          ) : (
-            <div className="px-4 py-8 text-center text-sm text-gray-500 dark:text-gray-400">
-              No books available yet
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-
-    {/* Footer */}
-    <div className="px-4 py-2.5 border-t border-gray-200 dark:border-gray-700 text-center">
-      <button
-        onClick={() => {
-          setNoti(false);
-          if (currentNot === "new Lost item" || currentNot === "New found items") {
-            navigate("/lost-found");
-          } else {
-            navigate("/market");
-          }
-        }}
-        className="text-sm text-blue-500 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-300 font-medium"
-      >
-        View all
-      </button>
-    </div>
-  </div>
-)}
-            </div>
-
-            {/* USER */}
+            {/* USER PROFILE */}
             {userData ? (
               <div className="relative" ref={profileRef}>
                 <button
@@ -438,8 +488,8 @@ const Navbar = () => {
 
                       <button
                         onClick={() => {
-                          setShowProfile(false)
-                          handleLogout()
+                          setShowProfile(false);
+                          handleLogout();
                         }}
                         className="w-full text-left px-4 py-2 text-sm bg-red-500/10 text-red-500 hover:bg-red-500/20 border-t border-red-500/20"
                       >
@@ -458,7 +508,7 @@ const Navbar = () => {
               </Link>
             )}
 
-            {/* MOBILE BTN */}
+            {/* MOBILE BUTTON */}
             <button
               onClick={() => setIsOpen(!isOpen)}
               className={`lg:hidden p-2 ${iconColor}`}
@@ -485,6 +535,7 @@ const Navbar = () => {
             <div className="px-6 py-4 space-y-3">
               {navItems.map((item) => {
                 const Icon = item.icon;
+
                 return (
                   <Link
                     key={item.name}
@@ -504,7 +555,11 @@ const Navbar = () => {
 
               {userData && (
                 <>
-                  <div className={`pt-3 mt-3 border-t ${isDark ? "border-blue-500/20" : "border-blue-200/40"}`} />
+                  <div
+                    className={`pt-3 mt-3 border-t ${
+                      isDark ? "border-blue-500/20" : "border-blue-200/40"
+                    }`}
+                  />
 
                   <Link
                     to="/profile"
@@ -549,7 +604,11 @@ const Navbar = () => {
 
               {!userData && (
                 <>
-                  <div className={`pt-3 mt-3 border-t ${isDark ? "border-blue-500/20" : "border-blue-200/40"}`} />
+                  <div
+                    className={`pt-3 mt-3 border-t ${
+                      isDark ? "border-blue-500/20" : "border-blue-200/40"
+                    }`}
+                  />
 
                   <Link
                     to="/register"

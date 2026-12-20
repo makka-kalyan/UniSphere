@@ -1,35 +1,35 @@
-import React from "react"
-import { motion } from "framer-motion"
-import { Mail, Phone, MapPin, Send } from "lucide-react"
-import { useTheme } from "../context/ThemeContext"
+import React from "react";
+import { motion } from "framer-motion";
+import { Mail, Phone, MapPin, Send } from "lucide-react";
+import { useTheme } from "../context/ThemeContext";
 
 const contactInfo = [
   { icon: Mail, title: "Email", value: "support@campussync.com" },
   { icon: Phone, title: "Phone", value: "+91 98765 43210" },
   { icon: MapPin, title: "Location", value: "Your Campus, India" },
-]
+];
 
 const Contact = () => {
-  const { isDark } = useTheme()
+  const { isDark } = useTheme();
 
   /* ---------- COLORS ---------- */
 
   const pageBg = isDark
     ? "bg-gradient-to-b from-slate-950 via-blue-950 to-slate-950 text-white"
-    : "bg-gradient-to-b from-white via-blue-50 to-white text-slate-900"
+    : "bg-gradient-to-b from-white via-blue-50 to-white text-slate-900";
 
   const cardBg = isDark
     ? "bg-white/5 border-blue-500/20"
-    : "bg-white border-slate-200"
+    : "bg-white border-slate-200";
 
-  const labelColor = isDark ? "text-slate-300" : "text-slate-600"
-  const textPrimary = isDark ? "text-white" : "text-slate-900"
+  const labelColor = isDark ? "text-slate-300" : "text-slate-600";
+  const textPrimary = isDark ? "text-white" : "text-slate-900";
 
   const inputBg = isDark
     ? "bg-slate-900/70 border-blue-500/20 text-white placeholder:text-slate-400"
-    : "bg-white border-slate-300 text-slate-900 placeholder:text-slate-400"
+    : "bg-white border-slate-300 text-slate-900 placeholder:text-slate-400";
 
-  const glow = isDark ? "bg-blue-600/20" : "bg-blue-400/20"
+  const glow = isDark ? "bg-blue-600/20" : "bg-blue-400/20";
 
   return (
     <section className={`relative min-h-screen overflow-hidden ${pageBg}`}>
@@ -64,7 +64,8 @@ const Contact = () => {
           {/* LEFT INFO */}
           <div className="space-y-6">
             {contactInfo.map((item, i) => {
-              const Icon = item.icon
+              const Icon = item.icon;
+
               return (
                 <motion.div
                   key={item.title}
@@ -86,20 +87,19 @@ const Contact = () => {
 
                   <div>
                     <p className={`text-sm ${labelColor}`}>{item.title}</p>
-                    <p className={`font-medium ${textPrimary}`}>
-                      {item.value}
-                    </p>
+                    <p className={`font-medium ${textPrimary}`}>{item.value}</p>
                   </div>
                 </motion.div>
-              )
+              );
             })}
           </div>
 
-          {/* FORM */}
+          {/* CONTACT FORM */}
           <motion.form
             initial={{ opacity: 0, x: 40 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6 }}
+            onSubmit={(e) => e.preventDefault()}
             className={`space-y-5 p-8 rounded-2xl backdrop-blur-xl shadow-lg border ${cardBg}`}
           >
             {/* NAME */}
@@ -134,6 +134,7 @@ const Contact = () => {
 
             {/* BUTTON */}
             <motion.button
+              type="submit"
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.95 }}
               className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-semibold shadow-lg shadow-blue-500/30"
@@ -145,7 +146,7 @@ const Contact = () => {
         </div>
       </div>
     </section>
-  )
-}
+  );
+};
 
-export default Contact
+export default Contact;
