@@ -24,7 +24,7 @@
     "multer-storage-cloudinary": "^4.0.0",
     "nodemon": "^3.1.11",
     "pdfjs-dist": "^5.5.207",
-    "socket.io": "^4.8.3",
-    "stripe": "^20.3.1"
+    "razorpay": "^2.9.8",
+    "socket.io": "^4.8.3"
   }
 }

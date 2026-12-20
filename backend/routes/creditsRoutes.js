@@ -1,11 +1,13 @@
-import express from "express"
-import { isAuth } from "../middlewares/isAuth.js"
-import { createCreditsOrder } from "../controllers/credits.controllers.js"
+import express from "express";
+import {
+  createCreditsOrder,
+  verifyCreditsPayment,
+} from "../controllers/credits.controllers.js";
+import { isAuth } from "../middlewares/isAuth.js";
 
-const CreditRouter = express.Router()
+const CreditRouter = express.Router();
 
+CreditRouter.post("/create-order", isAuth, createCreditsOrder);
+CreditRouter.post("/verify-payment", isAuth, verifyCreditsPayment);
 
-CreditRouter.post("/create-order", isAuth, createCreditsOrder)
-
-
-export default CreditRouter
+export default CreditRouter;

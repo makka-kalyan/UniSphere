@@ -1,26 +1,9 @@
-import Stripe from "stripe"
-import UserModel from "../models/User.Models.js"
-import dotenv from "dotenv"
+import Razorpay from "razorpay";
+import crypto from "node:crypto";
+import UserModel from "../models/User.Models.js";
+import dotenv from "dotenv";
 
 dotenv.config();
-const getStripeClient = () => {
-  const apiKey = process.env.STRIPE_SECRET_KEY
-  if (!apiKey) {
-    throw new Error("STRIPE_SECRET_KEY is missing")
-  }
-  return new Stripe(apiKey)
-}
-
-const getClientUrl = () => {
-  const rawUrl = process.env.CLIENT_URL || ""
-  const fallback = "http://localhost:5173"
-  try {
-    const url = new URL(rawUrl || fallback)
-    return url.origin
-  } catch {
-    return fallback
-  }
-}
 
 const CREDIT_MAP = {
   49: 5,
@@ -28,131 +11,194 @@ const CREDIT_MAP = {
   199: 30,
   499: 90,
   999: 200,
-}
+};
 
+const getRazorpayClient = () => {
+  const keyId = process.env.RAZORPAY_KEY_ID;
+  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+
+  if (!keyId || !keySecret) {
+    throw new Error("Razorpay environment variables are missing");
+  }
+
+  return new Razorpay({
+    key_id: keyId,
+    key_secret: keySecret,
+  });
+};
+
+// Create Razorpay order
 export const createCreditsOrder = async (req, res) => {
   try {
-    const userId = req.userId
-    const { amount } = req.body
-    const amountValue = Number(amount)
+    const userId = req.userId;
+    const amountValue = Number(req.body.amount);
 
-    // validate plan
     if (!Number.isFinite(amountValue) || !CREDIT_MAP[amountValue]) {
       return res.status(400).json({
         message: "Invalid credit plan",
-      })
+      });
     }
 
-    const credits = CREDIT_MAP[amountValue]
+    const credits = CREDIT_MAP[amountValue];
+    const razorpay = getRazorpayClient();
 
-    const clientUrl = getClientUrl()
-    // create stripe session
-    const stripe = getStripeClient()
-    const session = await stripe.checkout.sessions.create({
-      mode: "payment",
-      payment_method_types: ["card"],
-
-      success_url: `${clientUrl}/payment-success`,
-      cancel_url: `${clientUrl}/payment-failed`,
-
-      line_items: [
-        {
-          price_data: {
-            currency: "inr",
-            product_data: {
-              name: `${credits} Credits`,
-            },
-            unit_amount: amountValue * 100, // INR → paise
-          },
-          quantity: 1,
-        },
-      ],
-
-      metadata: {
-        userId,
-        credits,
-        amount: amountValue,
+    const order = await razorpay.orders.create({
+      amount: amountValue * 100,
+      currency: "INR",
+      receipt: `uni_${Date.now()}_${crypto.randomBytes(4).toString("hex")}`,
+      notes: {
+        userId: String(userId),
+        credits: String(credits),
+        amount: String(amountValue),
       },
-    })
+    });
 
-    return res.json({
-      url: session.url,
-    })
+    return res.status(200).json({
+      orderId: order.id,
+      amount: order.amount,
+      currency: order.currency,
+      keyId: process.env.RAZORPAY_KEY_ID,
+      credits,
+    });
   } catch (error) {
-    console.error("Stripe session error:", error)
-    res.status(500).json({
-      message: "Failed to create payment session",
-    })
+    console.error("Razorpay order error:", error.message);
+
+    return res.status(500).json({
+      message: "Failed to create payment order",
+    });
   }
-}
+};
 
-
-
-
-
-
-
-export const stripeWebhook = async (req, res) => {
-  const sig = req.headers["stripe-signature"]
-  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET
-
-  let event
-
+// Verify Razorpay payment and add credits
+export const verifyCreditsPayment = async (req, res) => {
   try {
-    if (!webhookSecret) {
-      console.error("❌ STRIPE_WEBHOOK_SECRET is missing")
-      return res.status(500).send("Webhook secret missing")
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } =
+      req.body;
+
+    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+      return res.status(400).json({
+        message: "Missing payment verification details",
+      });
     }
 
-    if (!sig) {
-      console.error("❌ Missing stripe-signature header")
-      return res.status(400).send("Missing signature")
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+
+    if (!keySecret) {
+      throw new Error("Razorpay secret is missing");
     }
 
-    const stripe = getStripeClient()
-    event = stripe.webhooks.constructEvent(
-      req.body, // raw body
-      sig,
-      webhookSecret
-    )
+    const expectedSignature = crypto
+      .createHmac("sha256", keySecret)
+      .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+      .digest("hex");
+
+    const expectedBuffer = Buffer.from(expectedSignature);
+    const receivedBuffer = Buffer.from(razorpay_signature);
+
+    if (
+      expectedBuffer.length !== receivedBuffer.length ||
+      !crypto.timingSafeEqual(expectedBuffer, receivedBuffer)
+    ) {
+      return res.status(400).json({
+        message: "Invalid payment signature",
+      });
+    }
+
+    const razorpay = getRazorpayClient();
+
+    // Confirm the order belongs to the logged-in user.
+    const order = await razorpay.orders.fetch(razorpay_order_id);
+
+    if (
+      String(order.notes?.userId) !== String(req.userId) ||
+      order.currency !== "INR"
+    ) {
+      return res.status(403).json({
+        message: "Payment order does not belong to this account",
+      });
+    }
+
+    const amountInRupees = Number(order.amount) / 100;
+    const credits = CREDIT_MAP[amountInRupees];
+
+    if (
+      !credits ||
+      Number(order.notes?.credits) !== credits ||
+      Number(order.notes?.amount) !== amountInRupees
+    ) {
+      return res.status(400).json({
+        message: "Invalid payment order details",
+      });
+    }
+
+    // Verify the actual payment with Razorpay.
+    let payment = await razorpay.payments.fetch(razorpay_payment_id);
+
+    if (
+      payment.order_id !== razorpay_order_id ||
+      Number(payment.amount) !== Number(order.amount) ||
+      payment.currency !== "INR"
+    ) {
+      return res.status(400).json({
+        message: "Payment details do not match the order",
+      });
+    }
+
+    // Capture an authorized payment before adding credits.
+    if (payment.status === "authorized") {
+      payment = await razorpay.payments.capture(
+        razorpay_payment_id,
+        Number(order.amount),
+        "INR",
+      );
+    }
+
+    if (payment.status !== "captured") {
+      return res.status(400).json({
+        message: "Payment has not been captured",
+      });
+    }
+
+    // Atomic, idempotent credit update.
+    // A payment ID can add credits only once per user.
+    const result = await UserModel.updateOne(
+      {
+        _id: req.userId,
+        processedPaymentIds: { $ne: razorpay_payment_id },
+      },
+      {
+        $inc: { credits },
+        $addToSet: { processedPaymentIds: razorpay_payment_id },
+        $set: { isCreditAvailable: true },
+      },
+    );
+
+    if (result.matchedCount === 0) {
+      const userExists = await UserModel.exists({ _id: req.userId });
+
+      if (!userExists) {
+        return res.status(404).json({
+          message: "User account not found",
+        });
+      }
+
+      return res.status(200).json({
+        success: true,
+        message: "Payment was already verified",
+        alreadyProcessed: true,
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Payment verified and credits added",
+      creditsAdded: credits,
+    });
   } catch (error) {
-    console.log("❌ Webhook signature error:", error.message)
-    return res.status(400).send("Webhook Error")
+    console.error("Razorpay verification error:", error.message);
+
+    return res.status(500).json({
+      message: "Payment verification failed",
+    });
   }
-
-  // ✅ handle checkout success
-  if (event.type === "checkout.session.completed") {
-    const session = event.data.object
-
-    // Only add credits when payment is actually paid
-    if (session.payment_status !== "paid") {
-      console.log("⚠️ Checkout completed but payment not paid yet:", session.id)
-      return res.status(200).json({ received: true })
-    }
-
-    const userId = session.metadata?.userId
-    const creditsToAdd = Number(session.metadata?.credits)
-
-    if (!userId || !creditsToAdd) {
-      return res.status(400).json({ message: "Invalid metadata" })
-    }
-
-    try {
-      await UserModel.findByIdAndUpdate(
-        userId,
-        {
-          $inc: { credits: creditsToAdd },
-          $set: { isCreditAvailable: true },
-        },
-        { new: true }
-      )
-
-      console.log(`✅ Credits added: ${creditsToAdd} to user ${userId}`)
-    } catch (err) {
-      console.error("DB update error:", err)
-      return res.status(500).json({ message: "DB update failed" })
-    }
-  }
-
-  res.status(200).json({ received: true })
-}
+};

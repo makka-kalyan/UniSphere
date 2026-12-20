@@ -7,6 +7,7 @@ dotenv.config();
 
 // Ensure public directory exists
 const publicDir = path.join(process.cwd(), "public");
+
 if (!fs.existsSync(publicDir)) {
   fs.mkdirSync(publicDir, { recursive: true });
   console.log("Created /public directory for multer temp storage");
@@ -21,14 +22,13 @@ cloudinary.config({
 
 /**
  * Upload file to Cloudinary from file path
- * @param {string} filePath - Path to the file to upload
- * @returns {Promise<string>} - Returns secure_url of uploaded file
- * @throws {Error} - Throws error if upload fails
+ * @param {string} filePath - Path to the uploaded file
+ * @returns {Promise<string>} - Returns secure_url
  */
 const uploadOnCloudinary = async (filePath) => {
   try {
     console.log("[UPLOAD] Starting upload for:", filePath);
-    
+
     if (!filePath) {
       throw new Error("File path is required");
     }
@@ -38,14 +38,14 @@ const uploadOnCloudinary = async (filePath) => {
     }
 
     console.log("[UPLOAD] File validated, uploading to Cloudinary...");
-    
+
     const uploadResult = await cloudinary.uploader.upload(filePath, {
       resource_type: "auto",
     });
 
     console.log("[UPLOAD] Success! URL:", uploadResult.secure_url);
 
-    // Delete temp file after successful upload
+    // Delete temporary file after successful upload
     if (fs.existsSync(filePath)) {
       fs.unlinkSync(filePath);
       console.log("[UPLOAD] Temp file deleted:", filePath);
@@ -53,16 +53,41 @@ const uploadOnCloudinary = async (filePath) => {
 
     return uploadResult.secure_url;
   } catch (error) {
-    console.error("[UPLOAD] Cloudinary upload error:", error.message);
-    // Delete temp file even on error
+    console.error("\n========== CLOUDINARY ERROR ==========");
+
+    console.log("Error name:", error.name);
+    console.log("Error message:", error.message);
+    console.log("HTTP status:", error.http_code);
+
+    if (error.error) {
+      console.log("Cloudinary error details:", error.error);
+    }
+
+    if (error.response?.data) {
+      console.log("Response data:", error.response.data);
+    }
+
+    if (error.response?.headers?.["x-cld-error"]) {
+      console.log(
+        "Cloudinary response:",
+        error.response.headers["x-cld-error"],
+      );
+    }
+
+    console.dir(error, { depth: 5 });
+
+    console.error("======================================");
+
+    // Delete temporary file even when upload fails
     try {
-      if (fs.existsSync(filePath)) {
+      if (filePath && fs.existsSync(filePath)) {
         fs.unlinkSync(filePath);
         console.log("[UPLOAD] Temp file deleted on error:", filePath);
       }
     } catch (deleteError) {
       console.error("[UPLOAD] Error deleting temp file:", deleteError.message);
     }
+
     throw error;
   }
 };
