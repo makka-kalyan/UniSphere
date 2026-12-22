@@ -237,3 +237,11 @@ MERN Stack | AI Projects | Web Applications
 ---
 
 _Build connections. Share knowledge. Experience your campus with UniSphere._
+
+
+
+## Live Demo
+
+🚀 **Live Website:** https://uni-sphere-orcin.vercel.app/
+
+**GitHub Repository:** https://github.com/makka-kalyan/UniSphere
