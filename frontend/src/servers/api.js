@@ -9,7 +9,7 @@ const API_BASE_URL = (
   import.meta.env.VITE_API_URL ||
   (import.meta.env.DEV
     ? "http://localhost:4000"
-    : "https://campussync-e49n.onrender.com")
+    : "https://unisphere-backend-71vu.onrender.com")
 ).replace(/\/$/, "");
 
 const serverUrl = API_BASE_URL;
